@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Gestionnaire DIWAAN 221 — Connexion</title>
+<link rel="icon" href="/assets/diwaan-logo.png">
+<style>
+:root{
+  --bg:#0a0a0a;--bg2:#111111;--bg3:#1a1a1a;--border:#2e2e2e;--border2:#3a3a3a;
+  --gold:#c9a96e;--gold2:#e8c87a;--text:#f0ece4;--text2:#b8b0a4;--text3:#7a7268;--red:#e05555;
+  --radius:8px;--radius2:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px}
+body{display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:32px 28px;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+.logo{display:block;width:100%;max-width:240px;margin:0 auto 22px;background:#fff;border-radius:10px;padding:10px}
+.title{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;text-align:center;margin-bottom:6px}
+.sub{font-size:13px;color:var(--text3);text-align:center;margin-bottom:22px;line-height:1.5}
+label{display:block;font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.05em;margin-bottom:6px}
+input{width:100%;padding:12px 14px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-family:inherit;font-size:16px;letter-spacing:.12em;outline:none;transition:border-color .2s}
+input:focus{border-color:var(--gold)}
+button{width:100%;margin-top:14px;padding:12px 18px;border:none;border-radius:var(--radius);background:var(--gold);color:#0a0a0a;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.04em;cursor:pointer;transition:background .15s}
+button:hover{background:var(--gold2)}
+button:disabled{opacity:.6;cursor:default}
+.error{min-height:18px;margin-top:12px;font-size:12px;color:var(--red);text-align:center}
+.foot{margin-top:18px;font-size:11px;color:var(--text3);text-align:center}
+</style>
+</head>
+<body>
+<form class="card" id="loginForm" autocomplete="off">
+  <img class="logo" src="/assets/diwaan-logo.png" alt="DIWAAN 221">
+  <div class="title">Gestionnaire</div>
+  <div class="sub">Saisissez votre code d'accès pour gérer le site.</div>
+  <label for="code">Code d'accès</label>
+  <input id="code" name="code" type="password" inputmode="text" autocapitalize="characters" autocomplete="current-password" required autofocus>
+  <button type="submit" id="submitBtn">Accéder au gestionnaire</button>
+  <div class="error" id="error" role="alert"></div>
+  <div class="foot">Connexion sécurisée · DIWAAN 221</div>
+</form>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn'), err = document.getElementById('error');
+  const code = document.getElementById('code').value;
+  if (!code.trim()) return;
+  btn.disabled = true; err.textContent = ''; btn.textContent = 'Vérification…';
+  try {
+    const res = await fetch('/api/auth?action=login', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-Diwaan-Admin': '1' },
+      body: JSON.stringify({ code })
+    });
+    const out = await res.json().catch(() => ({}));
+    if (res.ok) { location.replace('/gestionnaire'); return; }
+    err.textContent = out.error || 'Accès refusé.';
+    document.getElementById('code').value = '';
+    document.getElementById('code').focus();
+  } catch {
+    err.textContent = 'Connexion impossible. Vérifiez votre connexion internet.';
+  }
+  btn.disabled = false; btn.textContent = 'Accéder au gestionnaire';
+});
+</script>
+</body>
+</html>
