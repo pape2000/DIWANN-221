@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "regions": ["cdg1"],
+  "functions": {
+    "api/site.js": { "includeFiles": "{templates/site.html,migration/seed.json}" },
+    "api/gestionnaire.js": { "includeFiles": "templates/{admin,login}.html" },
+    "api/migrate.js": { "includeFiles": "migration/seed.json", "maxDuration": 120 },
+    "api/orders.js": { "includeFiles": "migration/seed.json" }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/site" },
+    { "source": "/index.html", "destination": "/api/site" },
+    { "source": "/produit/:slug*", "destination": "/api/site" },
+    { "source": "/gestionnaire", "destination": "/api/gestionnaire" },
+    { "source": "/gestionnaire/:path*", "destination": "/api/gestionnaire" },
+    { "source": "/media/:name", "destination": "/api/media?name=:name" }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+    }
+  ]
+}
