@@ -42,6 +42,8 @@ export function catalogVersion(data) {
 }
 
 export async function writeCatalog(newData, { baseVersion, current } = {}) {
+  // Lecture fraîche et complète (sans cache) pour comparer la version de façon fiable.
+  if (current === undefined) catalogCache = null;
   const cur = current === undefined ? await readCatalog() : current;
   const curVersion = cur ? catalogVersion(cur.data) : 0;
   if (baseVersion != null && Number(baseVersion) !== curVersion) {
@@ -65,12 +67,6 @@ export async function writeCatalog(newData, { baseVersion, current } = {}) {
     contentType: 'application/json',
     addRandomSuffix: false,
     allowOverwrite: true,
-    ...(cur ? { ifMatch: cur.etag } : {}),
-  }).catch((err) => {
-    if (err?.name === 'BlobPreconditionFailedError' || /precondition/i.test(err?.message || '')) {
-      throw httpError(409, 'Une autre modification vient d’être enregistrée. Rechargez les données.');
-    }
-    throw err;
   });
   catalogCache = { etag: res.etag, text, data };
   return catalogCache;
